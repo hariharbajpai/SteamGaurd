@@ -6,6 +6,7 @@ import { io } from 'socket.io-client';
 import { Button } from '../components/ui';
 import VideoCard from '../components/VideoCard';
 import UploadModal from '../components/UploadModal';
+import CONFIG from '../config';
 
 const Dashboard = () => {
     const [videos, setVideos] = useState([]);
@@ -16,7 +17,7 @@ const Dashboard = () => {
     const fetchVideos = async () => {
         try {
             const token = localStorage.getItem('token');
-            const response = await axios.get('http://localhost:5000/api/videos/my-videos', {
+            const response = await axios.get(`${CONFIG.API_URL}/api/videos/my-videos`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setVideos(response.data.data);
@@ -34,7 +35,7 @@ const Dashboard = () => {
 
         try {
             const token = localStorage.getItem('token');
-            await axios.delete(`http://localhost:5000/api/videos/${videoId}`, {
+            await axios.delete(`${CONFIG.API_URL}/api/videos/${videoId}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             // Update UI list
@@ -50,7 +51,7 @@ const Dashboard = () => {
 
         // Socket Setup
         const token = localStorage.getItem('token');
-        const newSocket = io('http://localhost:5000', {
+        const newSocket = io(CONFIG.SOCKET_URL, {
             auth: { token }
         });
 

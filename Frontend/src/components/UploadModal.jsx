@@ -5,6 +5,7 @@ import { X, UploadCloud, FileVideo, CheckCircle, AlertTriangle } from 'lucide-re
 import { Button } from './ui';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import CONFIG from '../config';
 
 const UploadModal = ({ isOpen, onClose, onUploadComplete }) => {
     const [file, setFile] = useState(null);
@@ -32,6 +33,7 @@ const UploadModal = ({ isOpen, onClose, onUploadComplete }) => {
         accept: { 'video/*': [] }
     });
 
+
     const handleUpload = async () => {
         if (!file) return;
 
@@ -48,7 +50,8 @@ const UploadModal = ({ isOpen, onClose, onUploadComplete }) => {
             // We'll quick-create instance or import from AuthContext if we exported it
             const token = localStorage.getItem('token');
 
-            await axios.post('http://localhost:5000/api/videos/upload', formData, {
+
+            await axios.post(`${CONFIG.API_URL}/api/videos/upload`, formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                     'Authorization': `Bearer ${token}`

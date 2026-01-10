@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
+import CONFIG from '../config';
+
 const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
@@ -11,7 +13,7 @@ export const AuthProvider = ({ children }) => {
 
     // Configure axios base URL - Update port as per backend
     const api = axios.create({
-        baseURL: 'http://localhost:5000/api', // Matches backend default port
+        baseURL: `${CONFIG.API_URL}/api`, // Matches backend default port
         headers: {
             'Content-Type': 'application/json',
         },

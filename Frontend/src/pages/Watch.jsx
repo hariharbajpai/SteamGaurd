@@ -5,6 +5,8 @@ import VideoPlayer from '../components/VideoPlayer';
 import { Button } from '../components/ui';
 import { ArrowLeft } from 'lucide-react';
 
+import CONFIG from '../config';
+
 const WatchVideo = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -15,7 +17,8 @@ const WatchVideo = () => {
         const fetchVideo = async () => {
             try {
                 const token = localStorage.getItem('token');
-                const response = await axios.get(`http://localhost:5000/api/videos/${id}`, {
+
+                const response = await axios.get(`${CONFIG.API_URL}/api/videos/${id}`, {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 setVideo(response.data.data);
