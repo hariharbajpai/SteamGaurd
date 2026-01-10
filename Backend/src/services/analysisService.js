@@ -22,7 +22,15 @@ class AnalysisService {
 
             console.log(`[AnalysisService] ⬇️  Downloading video from Cloudinary...`);
             const safeFilename = video.filename.replace(/\//g, '_');
-            const tempFilePath = path.join(__dirname, '../../temp', `${videoId}_${safeFilename}`);
+
+            // Ensure temp directory exists
+            const tempDir = path.join(__dirname, '../../temp');
+            if (!fs.existsSync(tempDir)) {
+                fs.mkdirSync(tempDir, { recursive: true });
+                console.log(`[AnalysisService] Created temp directory: ${tempDir}`);
+            }
+
+            const tempFilePath = path.join(tempDir, `${videoId}_${safeFilename}`);
 
             const downloadStartTime = Date.now();
             await this.downloadVideo(video.url, tempFilePath);
