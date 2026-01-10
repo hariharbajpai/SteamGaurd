@@ -20,14 +20,19 @@ const app = express();
 const httpServer = http.createServer(app);
 
 // Explicit CORS configuration (Must be first middleware)
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://steamgaurd-frontend1.onrender.com'
+];
+
 app.use(cors({
-    origin: [
-        'http://localhost:5173',
-        'https://steamgaurd-frontend1.onrender.com'
-    ],
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
 }));
+
+// Enable pre-flight requests for all routes
+app.options('*', cors());
 
 socketService.initialize(httpServer);
 app.set('io', socketService.getIO());
