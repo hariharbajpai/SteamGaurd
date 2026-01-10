@@ -25,14 +25,16 @@ const allowedOrigins = [
     'https://steamgaurd-frontend1.onrender.com'
 ];
 
-app.use(cors({
+const corsOptions = {
     origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
-}));
+};
 
-// Enable pre-flight requests for all routes
-app.options('*', cors());
+app.use(cors(corsOptions));
+
+// Enable pre-flight requests for all routes (Fixed for Express 5 using Regex)
+app.options(/.*/, cors(corsOptions));
 
 socketService.initialize(httpServer);
 app.set('io', socketService.getIO());
