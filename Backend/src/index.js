@@ -19,13 +19,7 @@ connectDB();
 const app = express();
 const httpServer = http.createServer(app);
 
-
-socketService.initialize(httpServer);
-app.set('io', socketService.getIO());
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-// Explicit CORS configuration for stability
+// Explicit CORS configuration (Must be first middleware)
 app.use(cors({
     origin: [
         'http://localhost:5173',
@@ -34,6 +28,12 @@ app.use(cors({
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
 }));
+
+socketService.initialize(httpServer);
+app.set('io', socketService.getIO());
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(helmet({
     contentSecurityPolicy: false
 }));
