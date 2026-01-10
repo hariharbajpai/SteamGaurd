@@ -19,6 +19,9 @@ const VideoSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    thumbnail: {
+        type: String
+    },
     path: {
         type: String,
         required: true,
