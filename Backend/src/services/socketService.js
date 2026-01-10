@@ -6,8 +6,12 @@ class SocketService {
     initialize(server) {
         io = socketIo(server, {
             cors: {
-                origin: '*',
-                methods: ['GET', 'POST']
+                origin: [
+                    'http://localhost:5173',
+                    'https://steamgaurd-frontend1.onrender.com'
+                ],
+                methods: ['GET', 'POST'],
+                credentials: true
             }
         });
 
