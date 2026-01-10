@@ -52,6 +52,17 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
+const cloudinaryConfig = require('./config/cloudinary');
+
+// verify connection
+cloudinaryConfig.cloudinary.api.ping()
+    .then((result) => {
+        console.log('✅ Cloudinary connected successfully:', result);
+    })
+    .catch((error) => {
+        console.error('❌ Cloudinary connection failed:', error);
+    });
+
 httpServer.listen(PORT, () => {
     console.log(`Server is live in ${process.env.NODE_ENV} mode on port ${PORT}`);
 });

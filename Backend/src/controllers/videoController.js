@@ -14,6 +14,12 @@ exports.streamVideo = async (req, res, next) => {
 
         const videoPath = video.path;
 
+        // NEW: Handle Cloudinary/Remote URLs
+        if (videoPath.startsWith('http')) {
+            return res.redirect(videoPath);
+        }
+
+        // FALLBACK: Handle Local Files
         if (!fs.existsSync(videoPath)) {
             return res.status(404).json({ success: false, message: 'Video file missing on server' });
         }
@@ -63,6 +69,8 @@ exports.uploadVideo = async (req, res, next) => {
         let videoDuration = 0;
 
         // Extract metadata using FFmpeg (optional, fails gracefully)
+        // Note: For Cloudinary, we might get duration from the upload response if configured, 
+        // otherwise FFmpeg can probe the remote URL but it might be slower.
         try {
             videoDuration = await new Promise((resolve, reject) => {
                 ffmpeg.ffprobe(req.file.path, (err, metadata) => {
@@ -71,16 +79,16 @@ exports.uploadVideo = async (req, res, next) => {
                 });
             });
         } catch (metadataError) {
-            console.warn('Could not extract video duration:', metadataError.message);
+            console.warn('Could not extract video duration from URL:', metadataError.message);
         }
 
         // Create Video Record
         const newVideo = await Video.create({
             title: title || req.file.originalname,
             description,
-            filename: req.file.filename,
-            url: `/uploads/${req.file.filename}`,
-            path: req.file.path,
+            filename: req.file.filename, // Cloudinary Public ID
+            url: req.file.path, // Cloudinary Secure URL
+            path: req.file.path, // Cloudinary Secure URL
             mimetype: req.file.mimetype,
             size: req.file.size,
             duration: videoDuration,
@@ -97,9 +105,9 @@ exports.uploadVideo = async (req, res, next) => {
 
     } catch (error) {
         // Rollback: Delete file if database insert fails
-        if (req.file && fs.existsSync(req.file.path)) {
-            fs.unlinkSync(req.file.path);
-        }
+        // Rollback: Cloudinary deletion would go here if needed (e.g. cloudinary.uploader.destroy)
+        // For now, we just log the error.
+        console.error("Upload failed, consider cleaning up Cloudinary asset:", req.file?.filename);
         next(error);
     }
 };
