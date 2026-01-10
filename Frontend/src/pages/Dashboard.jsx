@@ -52,7 +52,9 @@ const Dashboard = () => {
         // Socket Setup
         const token = localStorage.getItem('token');
         const newSocket = io(CONFIG.SOCKET_URL, {
-            auth: { token }
+            auth: { token },
+            transports: ['websocket'], // Force WebSocket to avoid polling CORS issues
+            withCredentials: true
         });
 
         newSocket.on('videoStatusUpdate', (data) => {
