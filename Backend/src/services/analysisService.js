@@ -18,12 +18,9 @@ class AnalysisService {
         if (!video) return;
 
         try {
-            // 1. Set Status to Processing
             await Video.findByIdAndUpdate(videoId, { sensitivityStatus: 'PROCESSING' });
 
-            // 2. Download Video to Temp
             console.log(`[AnalysisService] ⬇️  Downloading video from Cloudinary...`);
-            // Fix: Flatten cloud folder path (e.g. "videos/abc" -> "videos_abc")
             const safeFilename = video.filename.replace(/\//g, '_');
             const tempFilePath = path.join(__dirname, '../../temp', `${videoId}_${safeFilename}`);
 
@@ -31,17 +28,14 @@ class AnalysisService {
             await this.downloadVideo(video.url, tempFilePath);
             console.log(`[AnalysisService] ✅ Download complete in ${(Date.now() - downloadStartTime) / 1000}s`);
 
-            // 3. Upload to Gemini
             const uploadResult = await fileManager.uploadFile(tempFilePath, {
                 mimeType: "video/mp4",
                 displayName: video.title,
             });
             console.log(`[AnalysisService] Uploaded to Gemini: ${uploadResult.file.uri}`);
 
-            // 4. Wait for processing
             await this.waitForProcessing(uploadResult.file.name);
 
-            // 5. Generate Content
             const result = await model.generateContent([
                 {
                     fileData: {
@@ -55,17 +49,13 @@ class AnalysisService {
             const response = result.response.text();
             console.log(`[AnalysisService] AI Response: ${response}`);
 
-            // Clean/Parse JSON (handling potential markdown blocks)
             const cleanJson = response.replace(/```json|```/g, '').trim();
             const analysis = JSON.parse(cleanJson);
 
-            // 6. Update DB
             await Video.findByIdAndUpdate(videoId, {
                 sensitivityStatus: analysis.status,
-                // You could store 'reason' if you added a field for it
             });
 
-            // 7. Cleanup
             fs.unlinkSync(tempFilePath);
             console.log(`[AnalysisService] Analysis Complete: ${analysis.status}`);
 
